@@ -62,7 +62,9 @@ const articleJsonLd = {
     />
     <div class="post-layout">
         <header class="page-heading post-header">
-            <div class="ornament" aria-hidden="true"><span></span></div>
+            <div class="ornament" aria-hidden="true">
+                <span></span>
+            </div>
             <h1 class="page-title">{title}</h1>
             <p class="page-subtitle">{description}</p>
             <aside class="post-meta" aria-label="Post details">
@@ -89,7 +91,10 @@ const articleJsonLd = {
                             <li
                                 class:list={[
                                     "toc-item",
-                                    { "toc-item-nested": heading.depth > tocBaseDepth },
+                                    {
+                                        "toc-item-nested":
+                                            heading.depth > tocBaseDepth,
+                                    },
                                 ]}
                             >
                                 <a
@@ -123,7 +128,9 @@ const articleJsonLd = {
                 target: document.getElementById(link.dataset.tocLink ?? ""),
             }))
             .filter(
-                (entry): entry is { link: HTMLAnchorElement; target: HTMLElement } =>
+                (
+                    entry,
+                ): entry is { link: HTMLAnchorElement; target: HTMLElement } =>
                     entry.target !== null,
             );
         if (entries.length === 0) return;
@@ -133,7 +140,10 @@ const articleJsonLd = {
             frame = 0;
             let activeIndex = -1;
             for (let i = 0; i < entries.length; i++) {
-                if (entries[i].target.getBoundingClientRect().top <= ACTIVE_OFFSET_PX) {
+                if (
+                    entries[i].target.getBoundingClientRect().top <=
+                    ACTIVE_OFFSET_PX
+                ) {
                     activeIndex = i;
                 } else {
                     break;
@@ -157,10 +167,18 @@ const articleJsonLd = {
             if (!frame) frame = requestAnimationFrame(updateActive);
         };
 
-        const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+        const reduceMotion = window.matchMedia(
+            "(prefers-reduced-motion: reduce)",
+        );
         const clickHandlers = entries.map(({ link, target }) => {
             const onClick = (event: MouseEvent) => {
-                if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+                if (
+                    event.button !== 0 ||
+                    event.metaKey ||
+                    event.ctrlKey ||
+                    event.shiftKey ||
+                    event.altKey
+                ) {
                     return;
                 }
                 // Also stops Astro's view-transition router from handling the click.
@@ -321,10 +339,8 @@ const articleJsonLd = {
 
     /* Opening capital on the first paragraph. */
     .post-body article > p:first-of-type::first-letter {
-        float: left;
-        margin: 0.07em 0.08em 0 0;
         color: var(--accent);
-        font-size: 3.9em;
+        font-size: 2.9em;
         font-weight: 500;
         line-height: 0.8;
     }

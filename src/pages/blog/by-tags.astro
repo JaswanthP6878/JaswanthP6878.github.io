@@ -1,76 +1,94 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import PostLink from "../../components/PostLink.astro";
-import { formatPostDate, formatTagLabel, getPublishedPosts, sortPosts, tagKey, tagSlug } from "../../lib/blog";
+import {
+    formatPostDate,
+    formatTagLabel,
+    getPublishedPosts,
+    sortPosts,
+    tagKey,
+    tagSlug,
+} from "../../lib/blog";
 
 const posts = await getPublishedPosts();
 // Grouped case-insensitively; the first spelling seen is used as the heading.
 const tagGroups = new Map<string, { label: string; posts: typeof posts }>();
 
 for (const post of posts) {
-  for (const tag of new Set(post.data.tags.map(tagKey))) {
-    const label = post.data.tags.find((t) => tagKey(t) === tag) ?? tag;
-    const group = tagGroups.get(tag) ?? { label, posts: [] };
-    group.posts = sortPosts([...group.posts, post]);
-    tagGroups.set(tag, group);
-  }
+    for (const tag of new Set(post.data.tags.map(tagKey))) {
+        const label = post.data.tags.find((t) => tagKey(t) === tag) ?? tag;
+        const group = tagGroups.get(tag) ?? { label, posts: [] };
+        group.posts = sortPosts([...group.posts, post]);
+        tagGroups.set(tag, group);
+    }
 }
 
 const sortedTags = [...tagGroups.keys()].sort((a, b) => a.localeCompare(b));
 ---
 
-<BaseLayout title="Blog posts by topic" description="Browse backend and distributed systems posts grouped by topic.">
-  <header class="page-heading">
-    <div class="ornament" aria-hidden="true"><span></span></div>
-    <h1 class="page-title">Topics</h1>
-    <p class="page-subtitle">Every post, grouped by what it's about.</p>
-  </header>
-  {
-    sortedTags.map((tag) => (
-      <section class="topic">
-        <h2 class="topic-name" id={tagSlug(tag)}>{formatTagLabel(tagGroups.get(tag)!.label)}</h2>
-        <ul class="post-list">
-          {tagGroups.get(tag)!.posts.map((post) => (
-            <PostLink title={post.data.title} url={`/blog/${post.slug}/`} date={formatPostDate(post.data.date)} />
-          ))}
-        </ul>
-      </section>
-    ))
-  }
-  <p class="more-links smallcaps"><a href="/blog">&larr; All posts</a></p>
+<BaseLayout
+    title="Blog posts by topic"
+    description="Browse backend and distributed systems posts grouped by topic."
+>
+    <header class="page-heading">
+        <h1 class="page-title">Topics</h1>
+        <p class="page-subtitle">Every post, grouped by what it's about.</p>
+        <div class="ornament" aria-hidden="true">
+            <span></span>
+        </div>
+    </header>
+    {sortedTags.map((tag) => (
+        <section class="topic">
+            <h2 class="topic-name" id={tagSlug(tag)}>
+                {formatTagLabel(tagGroups.get(tag)!.label)}
+            </h2>
+            <ul class="post-list">
+                {tagGroups.get(tag)!.posts.map((post) => (
+                    <PostLink
+                        title={post.data.title}
+                        url={`/blog/${post.slug}/`}
+                        date={formatPostDate(post.data.date)}
+                    />
+                ))}
+            </ul>
+        </section>
+    ))}
+    <p class="more-links smallcaps">
+        <a href="/blog">&larr; All posts</a>
+    </p>
 </BaseLayout>
 
 <style>
-  .topic-name {
-    max-width: var(--text-w);
-    margin: 2.2rem 0 0.8rem;
-    padding-top: 0.8rem;
-    border-top: 1px solid var(--rule-soft);
-    font-family: var(--font-sc);
-    font-size: 1.05em;
-    letter-spacing: 0.05em;
-    text-transform: lowercase;
-    scroll-margin-top: 1.5rem;
-  }
+    .topic-name {
+        max-width: var(--text-w);
+        margin: 2.2rem 0 0.8rem;
+        padding-top: 0.8rem;
+        border-top: 1px solid var(--rule-soft);
+        font-family: var(--font-sc);
+        font-size: 1.05em;
+        letter-spacing: 0.05em;
+        text-transform: lowercase;
+        scroll-margin-top: 1.5rem;
+    }
 
-  .post-list {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
+    .post-list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
 
-  .more-links {
-    max-width: var(--text-w);
-    margin: 2rem 0 0;
-    font-size: 0.85em;
-  }
+    .more-links {
+        max-width: var(--text-w);
+        margin: 2rem 0 0;
+        font-size: 0.85em;
+    }
 
-  .more-links a {
-    color: var(--muted);
-    text-decoration: none;
-  }
+    .more-links a {
+        color: var(--muted);
+        text-decoration: none;
+    }
 
-  .more-links a:hover {
-    color: var(--link);
-  }
+    .more-links a:hover {
+        color: var(--link);
+    }
 </style>

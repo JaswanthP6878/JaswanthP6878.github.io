@@ -10,71 +10,72 @@ const homePosts = posts.slice(0, HOME_POST_LIMIT);
 const hasMore = posts.length > HOME_POST_LIMIT;
 ---
 
-<BaseLayout title="Home" description="Backend and distributed systems engineering notes and implementation walkthroughs.">
-  <section class="bio">
-    <p>
-      I'm a backend and systems engineer with experience in distributed backends, Kubernetes internals and storage infrastructure.
-      Passionate about distributed systems and how they scale to power modern infrastructure. Currently pursuing a Master's in AI at Boston University to deepen my knowledge and apply it to AI/ML infrastructure.
-    </p>
-  </section>
+<BaseLayout
+    title="Home"
+    description="Backend and distributed systems engineering notes and implementation walkthroughs."
+>
+    <section class="bio">
+        <p>
+            Hi I am Jaswanth!, I'm a backend and systems engineer with
+            experience in distributed backends, Kubernetes internals and storage
+            infrastructure. Passionate about distributed systems and how they
+            scale to power modern infrastructure. Currently pursuing a Master's
+            in AI at Boston University to deepen my knowledge and apply it to
+            AI/ML infrastructure.
+        </p>
+    </section>
 
-  <section aria-labelledby="posts-title">
-    <header class="page-heading">
-      <div class="ornament" aria-hidden="true"><span></span></div>
-      <h1 id="posts-title" class="page-title">Posts</h1>
-      <p class="page-subtitle">Notes on backend systems, distributed systems, and practical tooling.</p>
-    </header>
-    <ul class="post-list">
-      {
-        homePosts.map((post) => (
-          <PostLink
-            title={post.data.title}
-            url={`/blog/${post.slug}/`}
-            date={formatPostDate(post.data.date)}
-            summary={post.data.summary}
-            tags={post.data.tags}
-          />
-        ))
-      }
-    </ul>
-    <p class="more-links smallcaps">
-      {hasMore && <a href="/blog">All posts &rarr;</a>}
-      <a href="/blog/by-tags">Browse by topic &rarr;</a>
-    </p>
-  </section>
+    <section aria-labelledby="posts-title">
+        <header class="page-heading">
+            <div class="ornament" aria-hidden="true">
+                <span></span>
+            </div>
+        </header>
+        <ul class="post-list">
+            {homePosts.map((post) => (
+                <PostLink
+                    title={post.data.title}
+                    url={`/blog/${post.slug}/`}
+                    date={formatPostDate(post.data.date)}
+                    summary={post.data.summary}
+                    tags={post.data.tags}
+                />
+            ))}
+        </ul>
+    </section>
 </BaseLayout>
 
 <style>
-  .bio {
-    max-width: var(--text-w);
-    margin-top: 2.5rem;
-  }
+    .bio {
+        max-width: var(--text-w);
+        margin-top: 2.5rem;
+    }
 
-  .bio p {
-    margin: 0;
-  }
+    .bio p {
+        margin: 0;
+    }
 
-  .post-list {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
+    .post-list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
 
-  .more-links {
-    display: flex;
-    justify-content: flex-end;
-    gap: 1.5rem;
-    max-width: var(--text-w);
-    margin: 1.5rem 0 0;
-    font-size: 0.85em;
-  }
+    .more-links {
+        display: flex;
+        justify-content: flex-end;
+        gap: 1.5rem;
+        max-width: var(--text-w);
+        margin: 1.5rem 0 0;
+        font-size: 0.85em;
+    }
 
-  .more-links a {
-    color: var(--muted);
-    text-decoration: none;
-  }
+    .more-links a {
+        color: var(--muted);
+        text-decoration: none;
+    }
 
-  .more-links a:hover {
-    color: var(--link);
-  }
+    .more-links a:hover {
+        color: var(--link);
+    }
 </style>

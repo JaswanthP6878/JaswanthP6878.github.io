@@ -6,48 +6,50 @@ import { formatPostDate, getPublishedPosts } from "../../lib/blog";
 const sortedPosts = await getPublishedPosts();
 ---
 
-<BaseLayout title="JP's blog" description="Posts on backend systems, distributed systems, and implementation notes.">
-  <header class="page-heading">
-    <div class="ornament" aria-hidden="true"><span></span></div>
-    <h1 class="page-title">Posts</h1>
-    <p class="page-subtitle">Notes on backend systems, distributed systems, and practical tooling.</p>
-  </header>
-  <ul class="post-list">
-    {
-      sortedPosts.map((post) => (
-        <PostLink
-          title={post.data.title}
-          url={`/blog/${post.slug}/`}
-          date={formatPostDate(post.data.date)}
-          summary={post.data.summary}
-          tags={post.data.tags}
-        />
-      ))
-    }
-  </ul>
-  <p class="more-links smallcaps"><a href="/blog/by-tags">Browse by topic &rarr;</a></p>
+<BaseLayout title="JP's blog" description="Posts on systems, tech and ideas">
+    <header class="page-heading">
+        <h1 class="page-title">Posts</h1>
+        <p class="page-subtitle">Notes on things I working on (and cool!).</p>
+        <div class="ornament" aria-hidden="true">
+            <span></span>
+        </div>
+    </header>
+    <ul class="post-list">
+        {sortedPosts.map((post) => (
+            <PostLink
+                title={post.data.title}
+                url={`/blog/${post.slug}/`}
+                date={formatPostDate(post.data.date)}
+                summary={post.data.summary}
+                tags={post.data.tags}
+            />
+        ))}
+    </ul>
+    <p class="more-links smallcaps">
+        <a href="/blog/by-tags">Browse by topic &rarr;</a>
+    </p>
 </BaseLayout>
 
 <style>
-  .post-list {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
+    .post-list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
 
-  .more-links {
-    max-width: var(--text-w);
-    margin: 1.5rem 0 0;
-    font-size: 0.85em;
-    text-align: right;
-  }
+    .more-links {
+        max-width: var(--text-w);
+        margin: 1.5rem 0 0;
+        font-size: 0.85em;
+        text-align: right;
+    }
 
-  .more-links a {
-    color: var(--muted);
-    text-decoration: none;
-  }
+    .more-links a {
+        color: var(--muted);
+        text-decoration: none;
+    }
 
-  .more-links a:hover {
-    color: var(--link);
-  }
+    .more-links a:hover {
+        color: var(--link);
+    }
 </style>
