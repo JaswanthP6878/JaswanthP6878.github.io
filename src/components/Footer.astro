@@ -1,42 +1,51 @@
 ---
 ---
 <footer>
-    <p class = "margin-decrease">
-        Made by P Jaswanth
-    </p>
-    <ul class ="social-list" class ="margin-decrease">
-        <li><a href="https://github.com/JaswanthP6878">Github</a></li>
+    <p class="credit">Made by P Jaswanth</p>
+    <ul class="footer-links">
+        <li><a href="/">Home</a></li>
+        <li><a href="/blog">Blog</a></li>
+        <li><a href="/rss.xml">RSS</a></li>
+        <li><a href="https://github.com/JaswanthP6878">GitHub</a></li>
     </ul>
 </footer>
 <style>
     footer {
-        width: 100%;
-        margin: 4rem auto 2rem;
-        padding-top: 1rem;
         display: flex;
-        flex-direction: row;
-        align-items: center;
+        flex-wrap: wrap;
+        align-items: baseline;
         justify-content: space-between;
+        gap: 0.5rem 1.5rem;
+        margin: 4rem 0 2rem;
+        padding-top: 1rem;
         border-top: 1px solid var(--rule);
-        font-size: 0.85rem;
         color: var(--muted);
+        font-size: 0.8em;
     }
-    .social-list {
+
+    .credit {
+        margin: 0;
+        font-style: italic;
+    }
+
+    .footer-links {
         list-style: none;
         display: flex;
-        flex-direction: row;
-        gap: 1rem;
+        gap: 1.2rem;
+        margin: 0;
         padding: 0;
+        font-family: var(--font-sc);
+        letter-spacing: 0.06em;
+        text-transform: lowercase;
     }
-    .social-list li a {
-        text-decoration: none;
+
+    .footer-links a {
         color: var(--muted);
+        text-decoration: none;
     }
-    .social-list li a:hover {
-        text-decoration-line: underline;
-        color: var(--ink);
-    }
-    .margin-decrease {
-        margin: 0px;
+
+    .footer-links a:hover {
+        background: none;
+        color: var(--text);
     }
 </style>

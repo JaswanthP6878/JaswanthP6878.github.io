@@ -1,7 +1,7 @@
 ---
 import type { MarkdownHeading } from "astro";
 import BaseLayout from "./BaseLayout.astro";
-import { formatPostDate, formatTagLabel } from "../lib/blog";
+import { formatPostDate, formatTagLabel, tagHref } from "../lib/blog";
 
 interface Props {
     title: string;
@@ -61,28 +61,29 @@ const articleJsonLd = {
         set:html={JSON.stringify(articleJsonLd)}
     />
     <div class="post-layout">
-        <div class="post-content">
-            <header class="post-header">
-                <h2 class="blog-title">{title}</h2>
-                <div class="post-meta-row">
-                    <p class="date-item">{formattedDate}</p>
-                    <button type="button" class="width-toggle" data-width-toggle>
-                        <span aria-hidden="true">&harr;</span>
-                        <span data-width-label>Wider</span>
-                    </button>
-                </div>
-                <ul class="tags-list">
-                    {tags.map((tag) => (
-                        <li>{formatTagLabel(tag)}</li>
+        <header class="page-heading post-header">
+            <div class="ornament" aria-hidden="true"><span></span></div>
+            <h1 class="page-title">{title}</h1>
+            <p class="page-subtitle">{description}</p>
+            <aside class="post-meta" aria-label="Post details">
+                <time datetime={date}>{formattedDate}</time>
+                <span class="post-topics smallcaps">
+                    {tags.map((tag, i) => (
+                        <Fragment>
+                            {i > 0 && <span aria-hidden="true"> · </span>}
+                            <a href={tagHref(tag)}>{formatTagLabel(tag)}</a>
+                        </Fragment>
                     ))}
-                </ul>
-            </header>
+                </span>
+            </aside>
+        </header>
+        <div class="post-body">
             <slot />
         </div>
         {showToc && (
             <aside class="post-toc" aria-label="Table of contents">
                 <nav class="toc-nav">
-                    <p class="toc-title">On this page</p>
+                    <p class="toc-title smallcaps">Contents</p>
                     <ul class="toc-list">
                         {tocHeadings.map((heading) => (
                             <li
@@ -188,109 +189,59 @@ const articleJsonLd = {
         };
     }
 
-    function initWidthToggle() {
-        const button = document.querySelector<HTMLButtonElement>("[data-width-toggle]");
-        if (!button) return;
-        const label = button.querySelector("[data-width-label]");
-        const root = document.documentElement;
-
-        const sync = () => {
-            const wide = root.dataset.width === "wide";
-            if (label) label.textContent = wide ? "Narrower" : "Wider";
-            button.title = wide ? "Use the narrower text column" : "Use a wider text column";
-        };
-
-        button.onclick = () => {
-            const wide = root.dataset.width !== "wide";
-            if (wide) root.dataset.width = "wide";
-            else delete root.dataset.width;
-            try {
-                localStorage.setItem("reading-width", wide ? "wide" : "normal");
-            } catch {
-                // Storage unavailable (e.g. private mode): the choice lasts for this page only.
-            }
-            sync();
-        };
-        sync();
-    }
-
-    function initPostPage() {
-        initToc();
-        initWidthToggle();
-    }
-
     // Runs on first load and after every view-transition navigation.
-    document.addEventListener("astro:page-load", initPostPage);
-    initPostPage();
+    document.addEventListener("astro:page-load", initToc);
+    initToc();
 </script>
 
 <style>
+    /* The layout box is the reading column; the date/topics and margin notes hang to its
+       right, the table of contents to its left. */
     .post-layout {
         position: relative;
+        max-width: var(--text-w);
+    }
+
+    .post-header {
+        position: relative;
+    }
+
+    .post-meta {
+        position: absolute;
+        top: 2.15rem;
+        left: calc(100% + var(--gutter));
+        width: var(--margin-w);
+        display: flex;
+        flex-direction: column;
+        gap: 0.15rem;
+        color: var(--muted);
+        font-size: 0.8em;
+        line-height: 1.4;
+        text-align: left;
+    }
+
+    .post-topics a {
+        color: inherit;
+        text-decoration: none;
+    }
+
+    .post-topics a:hover {
+        color: var(--link);
     }
 
     .post-toc {
         display: none;
     }
 
-    /* Desktop: the TOC sits in the right-hand margin beside the reading column,
-       so the article keeps its full width. */
-    @media screen and (min-width: 1200px) {
+    /* Wide screens: sticky table of contents in the left margin, mirrored against the text. */
+    @media screen and (min-width: 1400px) {
         .post-toc {
             display: block;
             position: absolute;
             top: 0;
             bottom: 0;
-            left: calc(100% + 3rem);
-            width: min(13rem, calc((100vw - var(--measure)) / 2 - 4.5rem));
-        }
-
-        /* The wide column leaves too little margin for the TOC until the screen is wider. */
-        :global(html[data-width="wide"]) .post-toc {
-            display: none;
-        }
-    }
-
-    @media screen and (min-width: 1500px) {
-        :global(html[data-width="wide"]) .post-toc {
-            display: block;
-        }
-    }
-
-    .post-meta-row {
-        display: flex;
-        align-items: baseline;
-        justify-content: space-between;
-        gap: 1rem;
-        margin-top: 0.7rem;
-    }
-
-    .width-toggle {
-        flex-shrink: 0;
-        padding: 0.1rem 0;
-        border: 0;
-        background: none;
-        font: inherit;
-        font-size: 0.8rem;
-        color: var(--muted);
-        cursor: pointer;
-        transition: color 0.15s ease;
-    }
-
-    .width-toggle:hover {
-        color: var(--accent);
-    }
-
-    .width-toggle:focus-visible {
-        outline: 2px solid var(--accent);
-        outline-offset: 2px;
-        border-radius: 2px;
-    }
-
-    /* On small screens the column already fills the width, so the toggle would do nothing. */
-    @media screen and (max-width: 800px) {
-        .width-toggle {
-            display: none;
+            right: calc(100% + 2.5rem);
+            width: min(12rem, calc((100vw - var(--page)) / 2 - 3.5rem));
         }
     }
 
@@ -299,32 +250,32 @@ const articleJsonLd = {
         top: 2rem;
         max-height: calc(100vh - 4rem);
         overflow-y: auto;
-        margin-top: 0.6rem;
-        font-size: 0.8rem;
+        margin-top: 2.3rem;
+        font-size: 0.75em;
         line-height: 1.35;
+        text-align: right;
     }
 
     .toc-title {
-        margin: 0 0 0.6rem;
-        font-size: 0.68rem;
-        font-weight: 500;
-        letter-spacing: 0.12em;
-        text-transform: uppercase;
+        margin: 0 0 0.5rem;
+        padding-right: 0.9rem;
         color: var(--muted-soft);
+        font-size: 0.95em;
     }
 
     .toc-list {
         list-style: none;
         margin: 0;
         padding: 0;
-        border-left: 1px solid var(--rule);
+        border-right: 1px solid var(--rule);
     }
 
     .toc-item a {
         display: block;
-        margin-left: -1px;
-        padding: 0.25rem 0 0.25rem 0.9rem;
-        border-left: 2px solid transparent;
+        margin-right: -1px;
+        padding: 0.22rem 0.9rem 0.22rem 0;
+        border-right: 2px solid transparent;
+        border-radius: 0;
         color: var(--muted);
         text-decoration: none;
         transition:
@@ -333,95 +284,87 @@ const articleJsonLd = {
     }
 
     .toc-item-nested a {
-        padding-left: 1.8rem;
-        font-size: 0.75rem;
+        padding-right: 1.7rem;
+        font-size: 0.93em;
     }
 
     .toc-item a:hover {
-        color: var(--ink);
+        background: none;
+        color: var(--text);
     }
 
     .toc-item a.active {
         color: var(--accent);
-        border-left-color: var(--accent);
+        border-right-color: var(--accent);
+    }
+
+    @media screen and (max-width: 1000px) {
+        .post-meta {
+            position: static;
+            width: auto;
+            margin-top: 0.9rem;
+            align-items: center;
+            text-align: center;
+        }
     }
 </style>
 
 <style is:global>
-    .post-header {
-        margin: 2.5rem 0 2.2rem;
-        padding-bottom: 1.4rem;
-        border-bottom: 1px solid var(--rule);
-    }
-
-    .blog-title {
-        margin: 0;
-        font-size: 2.1rem;
-        font-weight: 500;
-        line-height: 1.15;
-        letter-spacing: -0.01em;
-    }
-
-    .date-item {
-        margin: 0;
-        font-size: 0.85rem;
-        color: var(--muted);
-    }
-
-    .tags-list {
-        list-style: none;
-        margin: 0.8rem 0 0;
-        padding: 0;
-        display: flex;
-        gap: 0.45rem;
-        flex-wrap: wrap;
-    }
-
-    .tags-list li {
-        font-size: 0.72rem;
-        line-height: 1.4;
-        border: 1px solid var(--muted-soft);
-        border-radius: 999px;
-        padding: 0.1rem 0.6rem;
-        color: var(--ink-soft);
-    }
-
-    .post-content article {
-        font-size: 1.05rem;
-    }
-
-    .post-content article :is(h2, h3, h4) {
-        margin: 2.2em 0 0.6em;
-    }
-
-    .post-content article > :first-child,
-    .post-content article hr + :is(h2, h3, h4) {
-        margin-top: 0;
-    }
-
-    .post-content article h2 {
-        font-size: 1.45rem;
-        font-weight: 500;
-    }
-
-    .post-content article h3 {
-        font-size: 1.2rem;
-        font-weight: 500;
-    }
-
-    .post-content article h4 {
-        font-size: 1rem;
-    }
-
-    .post-content article :is(ul, ol) {
+    /* ---- Post body typography ---- */
+    .post-body article :is(ul, ol) {
         padding-left: 1.3rem;
     }
 
-    .post-content article li + li {
-        margin-top: 0.25rem;
+    .post-body article li + li {
+        margin-top: 0.2rem;
     }
 
-    .post-content :is(h2, h3, h4)[id] {
+    /* Opening capital on the first paragraph. */
+    .post-body article > p:first-of-type::first-letter {
+        float: left;
+        margin: 0.07em 0.08em 0 0;
+        color: var(--accent);
+        font-size: 3.9em;
+        font-weight: 500;
+        line-height: 0.8;
+    }
+
+    .post-body article :is(h2, h3, h4) {
         scroll-margin-top: 1.5rem;
+    }
+
+    .post-body article h2 {
+        margin: 2.4em 0 0.5em;
+        font-family: var(--font-sc);
+        font-size: 1.05em;
+        letter-spacing: 0.05em;
+        text-transform: lowercase;
+    }
+
+    .post-body article h3 {
+        margin: 1.9em 0 0.4em;
+        font-size: 1.05em;
+        font-style: italic;
+        font-weight: 500;
+    }
+
+    .post-body article h4 {
+        margin: 1.6em 0 0.3em;
+        font-family: var(--font-sc);
+        font-size: 1em;
+        font-weight: 500;
+        letter-spacing: 0.04em;
+        text-transform: lowercase;
+    }
+
+    .post-body article > :first-child,
+    .post-body article hr + :is(h2, h3, h4) {
+        margin-top: 0;
+    }
+
+    /* Section breaks: a short centered rule instead of a full-width line. */
+    .post-body article hr {
+        width: 6rem;
+        margin: 2.5rem auto;
     }
 </style>

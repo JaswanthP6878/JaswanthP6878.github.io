@@ -1,55 +1,53 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import PostLink from "../../components/PostLink.astro";
-import { getPublishedPosts } from "../../lib/blog";
+import { formatPostDate, getPublishedPosts } from "../../lib/blog";
 
 const sortedPosts = await getPublishedPosts();
 ---
 
 <BaseLayout title="JP's blog" description="Posts on backend systems, distributed systems, and implementation notes.">
-  <div class="headings">
-    <h3>Blog Posts</h3>
-    <h4><a class="page-nav-link" href="/blog/by-tags">Browse by tags</a></h4>
-  </div>
+  <header class="page-heading">
+    <div class="ornament" aria-hidden="true"><span></span></div>
+    <h1 class="page-title">Posts</h1>
+    <p class="page-subtitle">Notes on backend systems, distributed systems, and practical tooling.</p>
+  </header>
   <ul class="post-list">
     {
       sortedPosts.map((post) => (
-        <PostLink title={post.data.title} url={`/blog/${post.slug}/`} date={post.data.date} />
+        <PostLink
+          title={post.data.title}
+          url={`/blog/${post.slug}/`}
+          date={formatPostDate(post.data.date)}
+          summary={post.data.summary}
+          tags={post.data.tags}
+        />
       ))
     }
   </ul>
+  <p class="more-links smallcaps"><a href="/blog/by-tags">Browse by topic &rarr;</a></p>
 </BaseLayout>
 
 <style>
   .post-list {
-    margin-left: 0;
-    padding-left: 0;
+    margin: 0;
+    padding: 0;
     list-style: none;
   }
 
-  .headings {
-    margin-top: 1em;
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
+  .more-links {
+    max-width: var(--text-w);
+    margin: 1.5rem 0 0;
+    font-size: 0.85em;
+    text-align: right;
   }
 
-  h3,
-  h4 {
-    display: inline-block;
-  }
-
-  .page-nav-link {
-    font-size: 0.9rem;
-    font-weight: 400;
-    text-decoration: none;
+  .more-links a {
     color: var(--muted);
+    text-decoration: none;
   }
 
-  .page-nav-link:hover {
-    color: var(--accent);
-    text-decoration: underline;
-    text-decoration-color: currentColor;
+  .more-links a:hover {
+    color: var(--link);
   }
 </style>

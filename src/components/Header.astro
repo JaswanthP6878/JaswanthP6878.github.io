@@ -3,7 +3,7 @@
 ---
 
 <nav class="navbar">
-    <h1 class="brand"><a href="/">Jus<span class = "brand-name">0</span>ne</a></h1>
+    <a class="brand" href="/">Jus<span class="brand-name">0</span>ne</a>
     <ul class="navLinks">
         <li class="navItem"><a href="/">Home</a></li>
         <li class="navItem"><a href="/blog">Blog</a></li>
@@ -12,59 +12,57 @@
 
 <style>
     .navbar {
-        width: 100%;
-        margin: 2rem auto 0;
         display: flex;
-        flex-direction: row;
         align-items: baseline;
         justify-content: space-between;
+        margin-top: 1.5rem;
     }
 
     .brand {
-        margin: 0;
-        font-size: 1.35rem;
-        font-weight: 600;
-        letter-spacing: -0.01em;
+        font-family: var(--font-sc);
+        font-size: 1.15em;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        color: var(--text);
+        text-decoration: none;
     }
 
-    .brand a {
-        text-decoration: none;
-        color: var(--ink);
+    .brand:hover {
+        background: none;
     }
 
     .brand-name {
-        font-family: var(--mono);
-        font-size: 0.9em;
-        color: var(--muted);
-        transition: color 0.15s ease;
-    }
-
-    .brand:hover .brand-name {
+        font-family: var(--font-mono);
+        font-weight: 600;
         color: var(--accent);
     }
 
     .navLinks {
         list-style: none;
         display: flex;
-        flex-direction: row;
         gap: 1.4rem;
         margin: 0;
         padding: 0;
+        font-family: var(--font-sc);
+        font-size: 0.95em;
+        letter-spacing: 0.06em;
+        text-transform: lowercase;
     }
 
     .navItem a {
+        color: var(--muted);
         text-decoration: none;
-        color: var(--ink-soft);
     }
 
     .navItem a:hover {
-        color: var(--accent);
+        background: none;
+        color: var(--text);
     }
 
     .linkHighlight a {
-        color: var(--accent);
+        color: var(--text);
         text-decoration: underline;
-        text-decoration-color: currentColor;
+        text-decoration-color: var(--accent);
         text-underline-offset: 0.3em;
     }
 </style>

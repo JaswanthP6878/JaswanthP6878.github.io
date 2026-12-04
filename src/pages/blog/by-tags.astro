@@ -1,7 +1,7 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import PostLink from "../../components/PostLink.astro";
-import { formatTagLabel, getPublishedPosts, sortPosts, tagKey } from "../../lib/blog";
+import { formatPostDate, formatTagLabel, getPublishedPosts, sortPosts, tagKey, tagSlug } from "../../lib/blog";
 
 const posts = await getPublishedPosts();
 // Grouped case-insensitively; the first spelling seen is used as the heading.
@@ -19,63 +19,58 @@ for (const post of posts) {
 const sortedTags = [...tagGroups.keys()].sort((a, b) => a.localeCompare(b));
 ---
 
-<BaseLayout title="Blog posts by tag" description="Browse backend and distributed systems posts grouped by topic tags.">
-  <div class="headings">
-    <h3>Blog Posts by Tag</h3>
-    <h3><a class="page-nav-link" href="/blog">Back to all posts</a></h3>
-  </div>
+<BaseLayout title="Blog posts by topic" description="Browse backend and distributed systems posts grouped by topic.">
+  <header class="page-heading">
+    <div class="ornament" aria-hidden="true"><span></span></div>
+    <h1 class="page-title">Topics</h1>
+    <p class="page-subtitle">Every post, grouped by what it's about.</p>
+  </header>
   {
     sortedTags.map((tag) => (
-      <section>
-        <h2 class="tag-name">{formatTagLabel(tagGroups.get(tag)!.label)}</h2>
+      <section class="topic">
+        <h2 class="topic-name" id={tagSlug(tag)}>{formatTagLabel(tagGroups.get(tag)!.label)}</h2>
         <ul class="post-list">
           {tagGroups.get(tag)!.posts.map((post) => (
-            <PostLink title={post.data.title} url={`/blog/${post.slug}/`} date={post.data.date} />
+            <PostLink title={post.data.title} url={`/blog/${post.slug}/`} date={formatPostDate(post.data.date)} />
           ))}
         </ul>
       </section>
     ))
   }
+  <p class="more-links smallcaps"><a href="/blog">&larr; All posts</a></p>
 </BaseLayout>
 
 <style>
+  .topic-name {
+    max-width: var(--text-w);
+    margin: 2.2rem 0 0.8rem;
+    padding-top: 0.8rem;
+    border-top: 1px solid var(--rule-soft);
+    font-family: var(--font-sc);
+    font-size: 1.05em;
+    letter-spacing: 0.05em;
+    text-transform: lowercase;
+    scroll-margin-top: 1.5rem;
+  }
+
   .post-list {
-    margin-left: 0;
-    padding-left: 0;
+    margin: 0;
+    padding: 0;
     list-style: none;
   }
 
-  .headings {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    margin-top: 16px;
+  .more-links {
+    max-width: var(--text-w);
+    margin: 2rem 0 0;
+    font-size: 0.85em;
   }
 
-  h3,
-  h4 {
-    display: inline-block;
-  }
-
-  .page-nav-link {
-    font-size: 0.9rem;
-    font-weight: 400;
-    text-decoration: none;
+  .more-links a {
     color: var(--muted);
+    text-decoration: none;
   }
 
-  .page-nav-link:hover {
-    color: var(--accent);
-    text-decoration: underline;
-    text-decoration-color: currentColor;
-  }
-
-  .tag-name {
-    margin: 2rem 0 0.75rem;
-    padding-top: 0.9rem;
-    border-top: 1px solid var(--rule);
-    font-size: 1.25rem;
-    font-weight: 500;
+  .more-links a:hover {
+    color: var(--link);
   }
 </style>

@@ -23,10 +23,20 @@ export function tagKey(tag: string): string {
   return tag.trim().toLowerCase().replace(/[-\s]+/g, " ");
 }
 
+/** Anchor id for a topic on the by-tags page ("Systems programming" -> "systems-programming"). */
+export function tagSlug(tag: string): string {
+  return tagKey(tag).replace(/\s+/g, "-");
+}
+
+/** Link to a topic's section on the by-tags page. */
+export function tagHref(tag: string): string {
+  return `/blog/by-tags/#${encodeURIComponent(tagSlug(tag))}`;
+}
+
 export function formatPostDate(date: string): string {
   return new Date(`${date}T00:00:00Z`).toLocaleDateString("en-US", {
     year: "numeric",
-    month: "short",
+    month: "long",
     day: "numeric",
     timeZone: "UTC"
   });

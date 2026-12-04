@@ -1,54 +1,83 @@
 ---
+import { formatTagLabel, tagHref } from "../lib/blog";
+
 interface Props {
     title: string;
     date: string;
     url: string;
     summary?: string;
+    tags?: string[];
 }
 
-const { title, date, url, summary } = Astro.props;
+const { title, date, url, summary, tags = [] } = Astro.props;
 ---
-<li class:list={{ "has-summary": summary }}>
-    <h4>
-        <a class= "post-link" href={url}>{title}</a>
-    </h4>
-    <span class="post-meta">{date}</span>
-    {summary && <p class="post-summary">{summary}</p>}
+<li class="post-row">
+    <div class="post-main">
+        <a class="post-link" href={url}>{title}</a>
+        {summary && <p class="post-summary">{summary}</p>}
+    </div>
+    <div class="post-side">
+        <span class="post-date">{date}</span>
+        {tags.length > 0 && (
+            <span class="post-tags smallcaps">
+                {tags.map((tag, i) => (
+                    <Fragment>
+                        {i > 0 && <span aria-hidden="true"> · </span>}
+                        <a href={tagHref(tag)}>{formatTagLabel(tag)}</a>
+                    </Fragment>
+                ))}
+            </span>
+        )}
+    </div>
 </li>
 
-
 <style>
-    li {
-        margin: 0 0 1.1rem;
+    /* Same two columns as a post: the entry in the reading column, details in the margin. */
+    .post-row {
+        display: grid;
+        grid-template-columns: minmax(0, var(--text-w)) var(--margin-w);
+        column-gap: var(--gutter);
+        margin: 0 0 1.25rem;
     }
-    h4 {
-        margin: 0;
-        font-size: 1.1rem;
-        font-weight: 500;
-    }
+
     .post-link {
         text-decoration: none;
-        color: var(--ink);
-    }
-    .post-link:hover {
-        color: var(--accent);
-        text-decoration: underline;
-        text-decoration-color: currentColor;
-    }
-
-    .post-meta {
-        font-size: 0.8rem;
-        color: var(--muted);
-    }
-
-    li.has-summary {
-        margin-bottom: 1.6rem;
     }
 
     .post-summary {
-        margin: 0.25rem 0 0;
-        font-size: 0.95rem;
-        line-height: 1.55;
-        color: var(--ink-soft);
+        margin: 0.1rem 0 0;
+        line-height: 1.45;
+    }
+
+    .post-side {
+        display: flex;
+        flex-direction: column;
+        gap: 0.1rem;
+        padding-top: 0.25rem;
+        color: var(--muted);
+        font-size: 0.8em;
+        line-height: 1.4;
+    }
+
+    .post-tags a {
+        color: inherit;
+        text-decoration: none;
+    }
+
+    .post-tags a:hover {
+        color: var(--link);
+    }
+
+    @media screen and (max-width: 1000px) {
+        .post-row {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .post-side {
+            flex-direction: row;
+            flex-wrap: wrap;
+            gap: 0 0.8rem;
+            padding-top: 0.15rem;
+        }
     }
 </style>

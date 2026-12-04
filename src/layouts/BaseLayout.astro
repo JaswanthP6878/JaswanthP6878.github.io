@@ -2,13 +2,15 @@
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import { ViewTransitions, slide } from "astro:transitions";
-import "@fontsource/eb-garamond/400.css";
-import "@fontsource/eb-garamond/400-italic.css";
-import "@fontsource/eb-garamond/500.css";
-import "@fontsource/eb-garamond/600.css";
-import "@fontsource/jetbrains-mono/400.css";
-import "@fontsource/jetbrains-mono/400-italic.css";
-import "@fontsource/jetbrains-mono/600.css";
+import "@fontsource/alegreya/400.css";
+import "@fontsource/alegreya/400-italic.css";
+import "@fontsource/alegreya/500.css";
+import "@fontsource/alegreya/700.css";
+import "@fontsource/alegreya-sc/400.css";
+import "@fontsource/alegreya-sc/500.css";
+import "@fontsource/alegreya-sc/700.css";
+import "@fontsource/inconsolata/400.css";
+import "@fontsource/inconsolata/600.css";
 
 interface Props {
   title: string;
@@ -36,25 +38,10 @@ const canonicalUrl =
     <meta charset="UTF-8" />
     <meta name="description" content={description} />
     <meta name="viewport" content="width=device-width" />
+    <meta name="color-scheme" content="light dark" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
-    <script is:inline>
-      // Apply the saved reading width before first paint. Astro's page transitions reset
-      // <html> attributes on every navigation, so re-apply it after each swap too.
-      (() => {
-        const applyReadingWidth = () => {
-          let wide = false;
-          try {
-            wide = localStorage.getItem("reading-width") === "wide";
-          } catch {}
-          if (wide) document.documentElement.dataset.width = "wide";
-          else delete document.documentElement.dataset.width;
-        };
-        applyReadingWidth();
-        document.addEventListener("astro:after-swap", applyReadingWidth);
-      })();
-    </script>
     <slot name="head" />
 
     <meta property="og:title" content={title} />
@@ -79,33 +66,71 @@ const canonicalUrl =
 </html>
 
 <style is:global>
+  /* ---- Design tokens ----
+     Layout: a reading column plus a right margin for metadata and margin notes (Tufte),
+     typography after Butterick's Practical Typography. Dark mode follows the system. */
   :root {
-    --ink: #1a1a1a;
-    --ink-soft: #2a2a2a;
-    --muted: #6b6b6b;
-    --muted-soft: #9a9a9a;
-    --rule: #e5e5e5;
-    --rule-soft: #ededed;
-    --paper: #fff;
-    --paper-soft: #fafafa;
-    --accent: #2a4d6e;
-    --serif: "EB Garamond", Palatino, "Palatino Linotype", "Book Antiqua", Georgia, serif;
-    --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    --measure: 38rem;
+    --bg: #fdfdfc;
+    --text: #141414;
+    --text-soft: #2e2e2e;
+    --muted: #5e5e5e;
+    --muted-soft: #8f8f8f;
+    --rule: #d6d6d6;
+    --rule-soft: #ececec;
+    --accent: #6e1414; /* margin-note numbers, inline code, opening capital */
+    --link: #0f3a68;
+    --link-hover-bg: #edf4fd;
+    --code-bg: #ffffff;
+    --selection-bg: #d6e6fb;
+
+    --tok-keyword: #5b2a91;
+    --tok-function: #0f4f7a;
+    --tok-string: #7a2e16;
+    --tok-number: #0d6455;
+    --tok-comment: #8a8a8a;
+    --tok-punct: #666666;
+
+    --font-body: "Alegreya", Georgia, "Times New Roman", serif;
+    --font-sc: "Alegreya SC", "Alegreya", Georgia, serif;
+    --font-mono: "Inconsolata", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+    --text-w: 40rem; /* reading column */
+    --margin-w: 16rem; /* right margin: dates, topics, margin notes */
+    --gutter: 2.5rem;
+    --page: calc(var(--text-w) + var(--gutter) + var(--margin-w));
   }
 
-  /* "Wider" reading mode, toggled from the post header. */
-  html[data-width="wide"] {
-    --measure: 52rem;
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #17171a;
+      --text: #dadada;
+      --text-soft: #c4c4c4;
+      --muted: #9c9c9c;
+      --muted-soft: #737373;
+      --rule: #3a3a3e;
+      --rule-soft: #2a2a2e;
+      --accent: #e3a097;
+      --link: #93b8e8;
+      --link-hover-bg: #1e2737;
+      --code-bg: #1d1d21;
+      --selection-bg: #2b3d58;
+
+      --tok-keyword: #c3a6f0;
+      --tok-function: #8fc1ea;
+      --tok-string: #e6a98c;
+      --tok-number: #7fd1bd;
+      --tok-comment: #7d7d7d;
+      --tok-punct: #a3a3a3;
+    }
   }
 
-  /* Garamond has a small x-height, so the base size is larger than a sans-serif would need. */
+  /* ---- Base ---- */
   html {
-    font-size: 19px;
-    background: var(--paper);
-    color: var(--ink);
-    font-family: var(--serif);
-    line-height: 1.7;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    line-height: 1.55;
+    font-variant-numeric: oldstyle-nums proportional-nums;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
@@ -113,20 +138,18 @@ const canonicalUrl =
 
   body {
     position: relative;
-    max-width: var(--measure);
+    max-width: var(--page);
     margin: 0 auto;
     padding: 0 1.5rem;
-    transition: max-width 0.25s ease;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    body {
-      transition: none;
-    }
+    font-size: 1.25rem;
   }
 
   main {
     min-height: 70vh;
+  }
+
+  ::selection {
+    background: var(--selection-bg);
   }
 
   h1,
@@ -135,32 +158,41 @@ const canonicalUrl =
   h4,
   h5,
   h6 {
-    color: var(--ink);
-    font-weight: 600;
+    color: var(--text);
+    font-weight: 700;
     line-height: 1.25;
   }
 
   a {
-    color: var(--accent);
+    color: var(--link);
     text-decoration: underline;
     text-decoration-thickness: 1px;
-    text-decoration-color: var(--muted-soft);
+    text-decoration-color: color-mix(in srgb, var(--link) 30%, transparent);
     text-underline-offset: 0.18em;
-    transition: text-decoration-color 0.15s ease;
+    border-radius: 2px;
+    transition: background-color 0.15s ease;
   }
 
   a:hover {
+    background: var(--link-hover-bg);
     text-decoration-color: currentColor;
   }
 
   a:focus-visible {
-    outline: 2px solid var(--accent);
+    outline: 2px solid var(--link);
     outline-offset: 2px;
-    border-radius: 2px;
   }
 
   strong {
-    font-weight: 600;
+    font-weight: 700;
+  }
+
+  /* Acronyms in small caps (added at build time by rehype-tufte). */
+  abbr.caps {
+    font-family: var(--font-sc);
+    text-transform: lowercase;
+    letter-spacing: 0.04em;
+    text-decoration: none;
   }
 
   hr {
@@ -170,10 +202,10 @@ const canonicalUrl =
   }
 
   blockquote {
-    margin: 2rem 0;
-    padding: 0.1rem 0 0.1rem 1.4rem;
+    margin: 1.6rem 0;
+    padding: 0.05rem 0 0.05rem 1.25rem;
     border-left: 2px solid var(--rule);
-    color: var(--ink-soft);
+    color: var(--text-soft);
     font-style: italic;
   }
 
@@ -182,12 +214,61 @@ const canonicalUrl =
     height: auto;
   }
 
-  /* ---- Math (MathJax SVG, rendered at build time) ---- */
-  /* MathJax sizes itself from the x-height, which is small in Garamond; scale up to match the text. */
-  mjx-container[jax="SVG"] {
-    font-size: 110%;
+  /* ---- Page headings: ornament, small-caps title, italic subtitle ---- */
+  .page-heading {
+    max-width: var(--text-w);
+    margin: 2.75rem 0 2.5rem;
+    text-align: center;
   }
 
+  .ornament {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.7rem;
+    margin-bottom: 1.3rem;
+    color: var(--muted-soft);
+  }
+
+  .ornament::before,
+  .ornament::after {
+    content: "";
+    width: 4.5rem;
+    height: 1px;
+    background: currentColor;
+  }
+
+  .ornament span {
+    width: 0.4rem;
+    height: 0.4rem;
+    border: 1px solid currentColor;
+    transform: rotate(45deg);
+  }
+
+  .page-title {
+    margin: 0;
+    font-family: var(--font-sc);
+    font-size: 2.1rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    line-height: 1.2;
+    text-transform: lowercase;
+  }
+
+  .page-subtitle {
+    margin: 0.5rem 0 0;
+    font-style: italic;
+    color: var(--text-soft);
+  }
+
+  /* Small-caps labels: dates, topics, section names in the margins. */
+  .smallcaps {
+    font-family: var(--font-sc);
+    text-transform: lowercase;
+    letter-spacing: 0.06em;
+  }
+
+  /* ---- Math (MathJax SVG, rendered at build time) ---- */
   mjx-container[display="true"] {
     max-width: 100%;
     overflow-x: auto;
@@ -200,28 +281,25 @@ const canonicalUrl =
   kbd,
   pre,
   samp {
-    font-family: var(--mono);
-    font-feature-settings: "liga" 0;
+    font-family: var(--font-mono);
+    font-variant-numeric: normal;
   }
 
   :not(pre) > code {
-    font-size: 0.78em;
-    color: var(--ink-soft);
-    background: var(--paper-soft);
-    border: 1px solid var(--rule-soft);
-    border-radius: 3px;
-    padding: 0.1em 0.35em;
+    font-size: 0.9em;
+    color: var(--accent);
   }
 
   pre {
-    margin: 1.6rem 0;
-    padding: 1rem 1.2rem;
-    background: var(--paper-soft);
+    margin: 1.5rem 0;
+    padding: 0.85rem 1.1rem;
+    background: var(--code-bg);
     border: 1px solid var(--rule);
-    border-radius: 4px;
-    color: var(--ink);
-    font-size: 0.74rem;
-    line-height: 1.65;
+    border-left-width: 3px;
+    border-radius: 2px;
+    color: var(--text);
+    font-size: 0.78em;
+    line-height: 1.5;
     overflow-x: auto;
     tab-size: 4;
   }
@@ -229,31 +307,26 @@ const canonicalUrl =
   pre code {
     font-size: inherit;
     color: inherit;
-    background: none;
-    border: 0;
-    padding: 0;
   }
 
-  /* Syntax highlighting (Prism tokens): near-monochrome, structure shown with weight and italics. */
   .token.comment,
   .token.prolog,
   .token.doctype,
   .token.cdata {
-    color: var(--muted-soft);
-    font-style: italic;
+    color: var(--tok-comment);
   }
 
   .token.keyword,
   .token.atrule,
-  .token.important {
-    color: var(--ink);
-    font-weight: 600;
+  .token.important,
+  .token.builtin {
+    color: var(--tok-keyword);
   }
 
   .token.function,
   .token.class-name,
   .token.macro {
-    color: var(--accent);
+    color: var(--tok-function);
   }
 
   .token.string,
@@ -261,37 +334,99 @@ const canonicalUrl =
   .token.regex,
   .token.url,
   .token.attr-value {
-    color: #5a5a5a;
+    color: var(--tok-string);
   }
 
   .token.number,
   .token.boolean,
   .token.constant,
-  .token.symbol,
-  .token.builtin,
-  .token.property,
-  .token.attribute,
-  .token.lifetime-annotation {
-    color: var(--ink-soft);
+  .token.symbol {
+    color: var(--tok-number);
   }
 
   .token.punctuation,
   .token.operator {
-    color: var(--muted);
+    color: var(--tok-punct);
   }
 
-  @media screen and (max-width: 600px) {
-    html {
-      font-size: 18px;
+  /* ---- Margin notes (Markdown footnotes, transformed by rehype-tufte) ---- */
+  .sidenote-ref {
+    padding: 0 0.1em;
+    color: var(--accent);
+    font-size: 0.68em;
+    font-variant-numeric: lining-nums;
+    line-height: 0;
+    vertical-align: super;
+  }
+
+  .sidenote-toggle {
+    display: none;
+  }
+
+  /* Floats out of the reading column into the right margin, next to its reference. */
+  .sidenote {
+    float: right;
+    clear: right;
+    position: relative;
+    width: var(--margin-w);
+    margin: 0.3rem calc(-1 * (var(--margin-w) + var(--gutter))) 1rem 0;
+    color: var(--text-soft);
+    font-size: 0.8em;
+    font-style: normal;
+    line-height: 1.4;
+  }
+
+  .sidenote-num {
+    margin-right: 0.15em;
+    color: var(--accent);
+    font-size: 0.8em;
+    font-variant-numeric: lining-nums;
+    line-height: 0;
+    vertical-align: super;
+  }
+
+  /* ---- Narrow screens: one column; margin notes open inline when their number is tapped ---- */
+  @media screen and (max-width: 1000px) {
+    :root {
+      --page: var(--text-w);
     }
 
     body {
+      font-size: 1.15rem;
+    }
+
+    .sidenote-ref {
+      cursor: pointer;
+      text-decoration: underline dotted;
+      text-underline-offset: 0.15em;
+    }
+
+    .sidenote {
+      display: none;
+    }
+
+    .sidenote-toggle:checked + .sidenote {
+      display: block;
+      float: none;
+      width: auto;
+      margin: 0.6rem 0 0.6rem 0.5rem;
+      padding-left: 0.8rem;
+      border-left: 2px solid var(--rule);
+    }
+  }
+
+  @media screen and (max-width: 600px) {
+    body {
       padding: 0 1rem;
+      font-size: 1.1rem;
+    }
+
+    .page-title {
+      font-size: 1.7rem;
     }
 
     pre {
-      padding: 0.85rem 1rem;
-      font-size: 0.7rem;
+      padding: 0.75rem 0.85rem;
     }
   }
 </style>

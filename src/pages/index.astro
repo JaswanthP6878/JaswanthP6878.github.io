@@ -18,8 +18,12 @@ const hasMore = posts.length > HOME_POST_LIMIT;
     </p>
   </section>
 
-  <section class="posts" aria-labelledby="posts-title">
-    <h2 id="posts-title" class="section-title">Posts</h2>
+  <section aria-labelledby="posts-title">
+    <header class="page-heading">
+      <div class="ornament" aria-hidden="true"><span></span></div>
+      <h1 id="posts-title" class="page-title">Posts</h1>
+      <p class="page-subtitle">Notes on backend systems, distributed systems, and practical tooling.</p>
+    </header>
     <ul class="post-list">
       {
         homePosts.map((post) => (
@@ -28,11 +32,12 @@ const hasMore = posts.length > HOME_POST_LIMIT;
             url={`/blog/${post.slug}/`}
             date={formatPostDate(post.data.date)}
             summary={post.data.summary}
+            tags={post.data.tags}
           />
         ))
       }
     </ul>
-    <p class="more-links">
+    <p class="more-links smallcaps">
       {hasMore && <a href="/blog">All posts &rarr;</a>}
       <a href="/blog/by-tags">Browse by topic &rarr;</a>
     </p>
@@ -41,22 +46,12 @@ const hasMore = posts.length > HOME_POST_LIMIT;
 
 <style>
   .bio {
-    margin: 2.5rem 0 2.75rem;
+    max-width: var(--text-w);
+    margin-top: 2.5rem;
   }
 
   .bio p {
     margin: 0;
-  }
-
-  .section-title {
-    margin: 0 0 1.25rem;
-    padding-top: 1.25rem;
-    border-top: 1px solid var(--rule);
-    font-size: 0.7rem;
-    font-weight: 500;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--muted-soft);
   }
 
   .post-list {
@@ -69,8 +64,9 @@ const hasMore = posts.length > HOME_POST_LIMIT;
     display: flex;
     justify-content: flex-end;
     gap: 1.5rem;
+    max-width: var(--text-w);
     margin: 1.5rem 0 0;
-    font-size: 0.9rem;
+    font-size: 0.85em;
   }
 
   .more-links a {
@@ -79,8 +75,6 @@ const hasMore = posts.length > HOME_POST_LIMIT;
   }
 
   .more-links a:hover {
-    color: var(--accent);
-    text-decoration: underline;
-    text-decoration-color: currentColor;
+    color: var(--link);
   }
 </style>

@@ -1,0 +1,34 @@
+---
+title: "Temporary theme test post"
+date: "2026-12-03"
+tags: ["Systems programming", "Go"]
+summary: "Checks margin notes, small caps, code and math in the new theme."
+---
+Every OS thread reserves a big stack, but a goroutine starts with 2 KB.[^stack] The GMP model maps goroutines onto threads,[^gmp] and the CPU never notices.
+
+## Margin notes
+
+Here is a second paragraph with another note.[^stack] Notes referenced twice should both work, and a long note should wrap neatly in the margin.[^long]
+
+```go
+func main() {
+	go worker() // spawn
+	fmt.Println("hi", 42)
+}
+```
+
+Inline math $O(n^{2})$ and display math:
+
+$$
+\mathbb{E}[T_k] = \frac{T_1}{k} + O(T_\infty)
+$$
+
+---
+
+## After a break
+
+The end, with `inline code` and a [link](https://go.dev).
+
+[^stack]: It can grow up to 1 GB on 64-bit systems.
+[^gmp]: G for goroutine, M for machine, P for processor.
+[^long]: This note is deliberately long so we can see how a margin note wraps across several lines in the right-hand column, and whether it stays aligned with the sentence that references it.
