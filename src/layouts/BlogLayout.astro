@@ -62,11 +62,12 @@ const articleJsonLd = {
     />
     <div class="post-layout">
         <header class="page-heading post-header">
+            <h1 class="page-title">{title}</h1>
+            <!-- <p class="page-subtitle">{description}</p> -->
+            <br />
             <div class="ornament" aria-hidden="true">
                 <span></span>
             </div>
-            <h1 class="page-title">{title}</h1>
-            <p class="page-subtitle">{description}</p>
             <aside class="post-meta" aria-label="Post details">
                 <time datetime={date}>{formattedDate}</time>
                 <span class="post-topics smallcaps">
